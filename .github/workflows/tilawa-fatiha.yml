@@ -1,8 +1,8 @@
 name: Tilawa v5 Fatiha check
 on:
   workflow_dispatch:
-  push:
-    branches: [bench/tilawa-v5-fatiha]
+  pull_request:
+    paths: ['.github/workflows/tilawa-fatiha.yml']
 permissions: {}
 jobs:
   compare:
