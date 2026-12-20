@@ -1,0 +1,48 @@
+name: Tilawa v5 Fatiha check
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/tilawa-fatiha.yml']
+permissions: {}
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          npm install --no-audit --no-fund @tilawa/core@2.5 onnxruntime-node@1.24.3
+          npm list --depth=0
+          for i in {1..9}; do
+            curl -fsSL --retry 2 "https://audio.qurancdn.com/wbw/001_007_00$i.mp3" -o word.mp3
+            ffmpeg -loglevel error -i word.mp3 -ac 1 -ar 16000 -af "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.02" -f s16le "$i.raw"
+          done
+          node --input-type=module <<'JS'
+          import {createTilawa} from '@tilawa/core/node';
+          import {readFileSync} from 'node:fs';
+          const engine = await createTilawa();
+          const words = Array.from({length:9}, (_,i) => {
+            const b = readFileSync((i+1)+'.raw');
+            return Float32Array.from(new Int16Array(b.buffer,b.byteOffset,b.length/2), x=>x/32768);
+          });
+          console.log('Target duration in ms', words[2].length/16);
+          for (const cut of [0,100,200,300,400,'whole']) {
+            const session = engine.startMemorization({surah:1,fromAyah:7,toAyah:7},{pronunciation:true});
+            const seen = new Set();
+            const flags = new Map();
+            session.subscribe(e=>{
+              if(e.type==='position') seen.add(e.observed[0]?.word.word);
+              if(e.type==='checker') flags.set(e.id,[e.state,e.errorClass,e.location]);
+            });
+            const parts = words.slice();
+            parts[2] = words[2].subarray(cut==='whole'?words[2].length:cut*16);
+            for(const part of [...parts,new Float32Array(16000)]) {
+              for(let i=0;i<part.length;i+=4800) await session.pushAudio(part.subarray(i,i+4800),16000);
+            }
+            await session.end();
+            console.log('RESULT',JSON.stringify({cut,seen:[...seen],flags:[...flags.values()]}));
+            session.dispose();
+          }
+          await engine.dispose();
+          JS
