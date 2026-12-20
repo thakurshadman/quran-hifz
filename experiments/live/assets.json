@@ -1,0 +1,22 @@
+[
+  {
+    "path": "models/tilawa-v3-lite-c16-l256-int8/1/manifest.json",
+    "bytes": 12500,
+    "sha256": "4d1d829d57b9488701d7fe700f5e3ef7aa026df7c5053a7da1e67e62e5d840d1"
+  },
+  {
+    "path": "models/tilawa-v3-lite-c16-l256-int8/1/model.onnx",
+    "bytes": 24869045,
+    "sha256": "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a"
+  },
+  {
+    "path": "models/tilawa-v5-word-microscope-int8/1/model.onnx",
+    "bytes": 2293351,
+    "sha256": "419d9d508b8898e015043e64611961d63cbcee956f963f965b62f63827058013"
+  },
+  {
+    "path": "reference/ref-v3.json",
+    "bytes": 8517268,
+    "sha256": "9e9cdfa8e6cf394306b0980d9a0db33040aa187fbb1ad2c797271eaf555ed077"
+  }
+]
