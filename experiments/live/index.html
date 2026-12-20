@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>Hifz • Recitation practice</title>
+<link rel="stylesheet" href="./style.css">
+<main>
+<header><b>✧ &nbsp; Hifz</b><small>ON-DEVICE PRACTICE</small></header>
+<section>
+<div class="arch">۞</div>
+<h1>Al-Fatiha</h1>
+<p>Surah 1 &nbsp; · &nbsp; 7 ayahs &nbsp; · &nbsp; Hafs</p>
+<fieldset id="settings">
+<div class="tabs">
+<label><input type="radio" name="mode" value="practice" checked>Memorize</label>
+<label><input type="radio" name="mode" value="exam">Exam</label></div>
+<div id="timing" hidden>Feedback <select aria-label="Exam feedback" id="when"><option value="1">Live</option><option value="2">At the end</option></select></div>
+<label class="row">Check <select id="level"><option>Memorization</option><option>Include pronunciation &amp; tajweed</option></select></label>
+<label class="row" id="vibration" hidden>Vibrate on alerts<input id="buzz" type="checkbox"></label>
+</fieldset>
+<div id="stage">
+<div id="meter" hidden></div>
+<div id="status" role="status">Preparing your session…</div>
+<div id="verse" dir="rtl" lang="ar"></div>
+<div id="feedback" aria-live="polite"></div>
+</div>
+<button id="action" disabled>Loading…</button>
+<p id="note">Follow the words live. Pause for a breath whenever you need.</p>
+</section>
+<footer>Audio stays in this tab. No recording is saved.<br>Tilawa Lite · Experimental feedback · <a href="./NOTICE.txt">Credits</a></footer>
+</main><script type="module" src="./app.js"></script></html>
