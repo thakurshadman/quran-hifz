@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "build": "bash assets.sh && vite build --base=./",
-    "test": "mkdir -p public && rustc --test policy.rs -o public/test-policy && public/test-policy && rm public/test-policy && node bridge.test.mjs",
+    "test": "mkdir -p public && rustc --test policy.rs -o public/test-policy && public/test-policy && rm public/test-policy && node bridge.test.mjs && node journal.test.mjs",
     "preview": "vite preview"
   },
   "type": "module",

@@ -1,3 +1,4 @@
+import {journal} from './journal.js'
 import {connect} from "./bridge.js"
 import {startMicrophone,prepareMicrophone} from '@tilawa/core/web'
 const $=id=>document.getElementById(id)
@@ -5,6 +6,39 @@ const action=$('action'), status=$('status'), settings=$('settings')
 const base=new URL('./',location.href).href
 let policy, engine, verses, session, mic, prepared, mode, position, locked, failed
 const flags=new Map()
+let log
+const shown=new Set()
+function clearLog(){
+  log=null
+  $('journal').open=false
+  shown.clear()
+  $('journal').hidden=true
+  $('entries').replaceChildren()
+  $('count').textContent=''
+  $('meta').textContent=''
+}
+function displayLog(done=false){
+  if(!log || !policy.reveal(mode,done))return
+  $('journal').hidden=false
+  $('meta').textContent=log.title
+  $('count').textContent='('+log.records.length+')'
+  $('entries').replaceChildren(...log.records.slice().reverse().map(line=>{
+    const item=document.createElement('li')
+    item.textContent=line
+    return item
+  }))
+  $('save').disabled=false
+  $('clear').disabled=!done
+}
+$('clear').onclick=clearLog
+$('save').onclick=()=>{
+  if(!log || $('journal').hidden)return
+  const a=document.createElement('a')
+  a.download='hifz-session.txt'
+  a.href=URL.createObjectURL(new Blob([log.text()],{type:'text/plain'}))
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
 const selected=()=>settings.querySelector(':checked').value==='practice'?0:Number($('when').value)
 function reset(){
   $('verse').replaceChildren()
@@ -30,7 +64,16 @@ function render(done=false){
   const alerts=[...flags.values()].filter(e=>policy.show_alert(mode,done,e.state==='confirmed',e.state==='resolved'))
   $('feedback').textContent=(done?alerts:alerts.slice(-1)).map(e=>
     'Review ayah '+e.location.ayah+', word '+e.location.word+' · '+e.errorClass.replaceAll('_',' ')).join('\n')
+  if(!failed && log){
+    for(const e of done?alerts:alerts.slice(-1)){
+      if(!shown.has(e.id)){
+        log.alert(e,done)
+        shown.add(e.id)
+      }
+    }
+  }
   if(done){
+    displayLog(true)
     status.textContent=failed?'Audio interrupted. Please try again.':!position?'No clear match. Try again.':
       'Reached ayah '+position.ayah+' · '+(alerts.length?alerts.length+' to review':'No confirmed alerts')
     if(failed) $('feedback').textContent=''
@@ -57,17 +100,24 @@ function event(e){
     render()
   }
   if(e.type==='checker'){
+    log?.change(e)
     const old=flags.get(e.id)
     flags.set(e.id,e)
     if(!failed && mode!==2 && e.state==='confirmed' && old?.state!=='confirmed' && $('buzz').checked)
+    {
+      log?.buzz(e)
       navigator.vibrate?.(60)
+    }
     render()
+    displayLog()
   }
 }
 function release(){
   prepared?.release()
   prepared=null
   mic=null
+  if(failed && mode===2)clearLog()
+  else displayLog(true)
   session?.dispose()
   session=null
   settings.disabled=false
@@ -80,12 +130,13 @@ async function toggle(){
   if(mic){
     action.textContent='Reviewing…'
     try {await mic.stop();render(true)}
-    catch {reset();status.textContent='Could not finish. Please retry.'}
+    catch {clearLog();reset();status.textContent='Could not finish. Please retry.'}
     finally {release()}
     return
   }
   reset()
   mode=selected()
+  clearLog()
   settings.disabled=true
   status.textContent='Allow microphone access to begin'
   try {
@@ -104,6 +155,8 @@ async function toggle(){
     mic=await startMicrophone(session,{prepared,
       onLevel:db=>$('meter').style.setProperty('--level',Math.min(100,Math.max(0,(db+65)*1.8))+'%'),
       onError:interrupt})
+    log=journal(mode,$('level').selectedIndex===1)
+    displayLog()
     $('meter').hidden=false
     status.textContent='Listening · Recite Al-Fatiha'
     action.textContent='Finish'

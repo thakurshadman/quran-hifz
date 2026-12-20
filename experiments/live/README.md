@@ -40,3 +40,18 @@ tests Chromium. These tools are open source with no service fee. Keep the lockfi
 and model checksums current and review upstream updates before shipping.
 The first load is large. Serve from a trusted origin and keep the credits.
 This prototype does not provide offline page reopening or a numerical grade.
+
+## Session log
+
+Open **Session log** below Finish. In a delayed exam it appears only after Finish.
+The number beside each event links updates for the same issue. Times show when
+the app handled the event. The audio clock shows how much audio the tracker had
+processed, not the exact start of a mistake. A vibration request cannot confirm
+that your phone actually vibrated.
+
+Download the text file before reloading or starting again. It includes word
+numbers, check types and timing, with no audio or transcript. Keep the file
+private. Clear log removes the on-screen history only.
+
+Run `node journal.browser.mjs` against a build served on localhost port 3000.
+It simulates checker events and microphone input to test the log interface.

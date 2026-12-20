@@ -23,3 +23,11 @@ button{border:0;border-radius:16px;color:white;background:#12624f;padding:15px;f
 button:disabled{opacity:.6}#hint{background:none;color:#14634e}
 #note{margin:12px auto 0;max-width:330px}footer{text-align:center;padding:20px 0;font-size:12px}a{color:inherit}
 [hidden]{display:none!important}
+details{border-top:1px solid #dfe6de;text-align:left;margin-top:18px;padding-top:14px}
+summary{cursor:pointer;font-weight:600}
+#entries{max-height:240px;overflow:auto;padding:0;list-style:none;font-size:14px;font-variant-numeric:tabular-nums}
+#entries:empty:before{content:"No events yet."}
+#entries li{padding:10px 0;border-top:1px solid #dfe6de}
+.tools{display:flex;gap:10px}
+.tools button{font-size:14px;padding:12px 6px}
+#clear{color:#164e42;background:#edf1ec}

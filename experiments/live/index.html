@@ -24,6 +24,13 @@
 </div>
 <button id="action" disabled>Loading…</button>
 <p id="note">Follow the words live. Pause for a breath whenever you need.</p>
+<details id="journal" hidden>
+<summary>Session log <span id="count"></span></summary>
+<p id="meta"></p>
+<p>Times start when listening begins. The same # links updates to one issue. Only this tab keeps the log until you clear it, reload or start again.</p>
+<ol id="entries"></ol>
+<div class="tools"><button id="save">Download log</button><button id="clear">Clear log</button></div>
+</details>
 </section>
 <footer>Audio stays in this tab. No recording is saved.<br>Tilawa Lite · Experimental feedback · <a href="./NOTICE.txt">Credits</a></footer>
 </main><script type="module" src="./app.js"></script></html>
