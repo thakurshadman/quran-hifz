@@ -1,4 +1,5 @@
-import {createTilawa,prepareMicrophone} from '@tilawa/core/web'
+import {connect} from "./bridge.js"
+import {startMicrophone,prepareMicrophone} from '@tilawa/core/web'
 const $=id=>document.getElementById(id)
 const action=$('action'), status=$('status'), settings=$('settings')
 const base=new URL('./',location.href).href
@@ -89,9 +90,7 @@ async function toggle(){
   status.textContent='Allow microphone access to begin'
   try {
     prepared=prepareMicrophone()
-    session=engine.startMemorization({surah:1,fromAyah:1,toAyah:7},
-      {confirm:{after:'next-word'},pronunciation:$('level').selectedIndex===1})
-    session.subscribe(event)
+    session=engine.start($('level').selectedIndex===1)
     const current=session
     const interrupt=()=>{
       if(session!==current)return
@@ -102,7 +101,7 @@ async function toggle(){
     const [track]=stream.getAudioTracks()
     track.addEventListener('ended',interrupt,{once:true})
     if(track.readyState!=='live')throw Error('Microphone stopped')
-    mic=await engine.listen(session,{prepared,
+    mic=await startMicrophone(session,{prepared,
       onLevel:db=>$('meter').style.setProperty('--level',Math.min(100,Math.max(0,(db+65)*1.8))+'%'),
       onError:interrupt})
     $('meter').hidden=false
@@ -120,10 +119,19 @@ async function init(){
   action.disabled=true
   try{
     policy=(await WebAssembly.instantiate(await (await fetch('./policy.wasm')).arrayBuffer())).instance.exports
-    const reference=await (await fetch('./reference/ref-v3.json')).json()
-    verses=reference.ayahs.filter(a=>a.s===1)
-    engine=await createTilawa({tier:'lite',reference,assetBase:base,wasmPaths:base,threads:1,telemetry:false,
-      onProgress:p=>{status.textContent='Preparing '+p.stage+' · '+Math.round(p.fraction*100)+'%'}})
+    engine=await connect(base,p=>{
+      status.textContent='Preparing '+p.stage+' · '+Math.round(p.fraction*100)+'%'
+    },event,()=>{
+      if(!engine)return
+      failed=true
+      prepared?.release()
+      release()
+      engine=null
+      status.textContent='Tracking interrupted. Reload to try again.'
+      action.onclick=()=>location.reload()
+      action.textContent='Reload'
+    })
+    verses=engine.verses
     settings.onchange()
     action.onclick=toggle
     action.textContent='Start reciting'
